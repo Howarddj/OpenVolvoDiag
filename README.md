@@ -1,7 +1,10 @@
 # OpenVolvoDiag
 
-Open-source diagnostics for Volvo **P2** (1999–2014) and **P3** (2008–2018) cars, with a
-local web interface you open in a browser on your laptop or phone.
+Open-source diagnostics for Volvo **P1** (2004–2013), **P2** (1999–2014) and **P3** (2008–2018)
+cars, with a local web interface you open in a browser on your laptop or phone.
+
+> P1 (C30 / S40 II / V50 / C70 II): standard OBD-II (live data, VIN, emission-code clearing) works
+> now; the Volvo module table in `p1.yaml` is unverified — run a full probe and help confirm it.
 
 > Not affiliated with Volvo Cars or D5T5. No code, data or protocol tables were taken
 > from VIDA, VDASH or any other proprietary tool. Everything here comes from public

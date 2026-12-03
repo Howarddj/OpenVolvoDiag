@@ -17,7 +17,8 @@ from .transport.base import HS_CAN, HS_CAN_250, Transport, TransportError
 
 log = logging.getLogger(__name__)
 DATA = Path(__file__).parent / "data"
-PLATFORMS = {"p2": "Volvo P2 (1999-2014)", "p3": "Volvo P3 (2008-2018)"}
+PLATFORMS = {"p1": "Volvo P1 (2004-2013)", "p2": "Volvo P2 (1999-2014)",
+             "p3": "Volvo P3 (2008-2018)"}
 
 
 def load_yaml(name: str, data_dir: Path | None = None) -> dict:

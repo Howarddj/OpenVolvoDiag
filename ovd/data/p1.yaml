@@ -1,0 +1,48 @@
+# Volvo P1 platform (2004-2013): C30, S40 II, V50, C70 II.
+# Modules communicate over CAN; module diagnostics are UDS-style (ISO 14229),
+# like P3.
+#
+#   HS-CAN 500 kbit/s on OBD pins 6/14
+#   LS-CAN 125 kbit/s on OBD pins 3/11 (comfort bus)
+#
+# IMPORTANT - how much of this is confirmed:
+#
+#   * The standard OBD-II side WORKS on any P1 car: generic live-data PIDs
+#     (Live data tab), the OBD VIN read, and emission-code clearing all use the
+#     fixed engine addresses 0x7E0/0x7E8 and don't depend on the table below.
+#
+#   * The module table below is NOT verified. Volvo never published P1 module
+#     addresses; the entries here are placeholders/best guesses so the UI has
+#     something to show, and are marked verified: false. Whether every P1 module
+#     answers on 11-bit UDS as assumed here still needs checking on a real car.
+#
+# To make the full Volvo-module side work on your V50:
+#   1. Connect as P1 and run a FULL PROBE - it sweeps addresses and finds modules
+#      regardless of this table.
+#   2. Note which addresses answered and what they identify as.
+#   3. Correct the entries below (and flip verified: true) and send a PR.
+# If a full probe finds nothing on the Volvo modules, P1 may use a different
+# framing than assumed - open an issue with a bus capture and we'll adjust.
+
+protocol: uds
+extended_ids: false
+response_offset: 0x08
+probe_range: [0x700, 0x7F7]
+
+modules:
+  # ECM answers on the standard OBD-II engine address, so this one is reliable.
+  - {name: ECM,  title: Engine control module,         bus: hs, tx: 0x7E0, verified: true}
+  - {name: TCM,  title: Transmission control module,   bus: hs, tx: 0x7E1, verified: false}
+  - {name: CEM,  title: Central electronic module,     bus: hs, tx: 0x726, verified: false}
+  - {name: BCM,  title: Brake control module (ABS/STC), bus: hs, tx: 0x760, verified: false}
+  - {name: SRS,  title: Airbag (supplemental restraint), bus: hs, tx: 0x737, verified: false}
+  - {name: PSCM, title: Power steering control module, bus: hs, tx: 0x730, verified: false}
+  - {name: DIM,  title: Driver information module,     bus: ms, tx: 0x720, verified: false}
+  - {name: SWM,  title: Steering wheel module,         bus: ms, tx: 0x729, verified: false}
+  - {name: CCM,  title: Climate control module,        bus: ms, tx: 0x733, verified: false}
+  - {name: DDM,  title: Driver door module,            bus: ms, tx: 0x740, verified: false}
+  - {name: PDM,  title: Passenger door module,         bus: ms, tx: 0x741, verified: false}
+  - {name: UEM,  title: Upper electronic module,       bus: ms, tx: 0x751, verified: false}
+
+# Volvo-specific live values (UDS 0x22). Add your own confirmed DIDs.
+volvo_dids: []
