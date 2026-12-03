@@ -1,0 +1,35 @@
+# Volvo P3 platform (2008-2018): S60 II, V60, XC60 I, S80 II, V70 III,
+# XC70 III, V40 II. Modules speak UDS (ISO 14229) over ISO-TP with 11-bit IDs.
+#
+#   HS-CAN 500 kbit/s on OBD pins 6/14
+#   MS-CAN 125 kbit/s on OBD pins 3/11
+#
+# Addresses below are community-sourced and marked "verified: false" until
+# someone confirms them on a real car. The "full probe" scan in the app finds
+# modules regardless of this table; please send corrections upstream.
+
+protocol: uds
+extended_ids: false
+response_offset: 0x08     # response ID = request ID + 8 (ISO 15765-4 convention)
+probe_range: [0x700, 0x7F7]
+
+modules:
+  - {name: ECM,  title: Engine control module,        bus: hs, tx: 0x7E0, verified: true}
+  - {name: TCM,  title: Transmission control module,  bus: hs, tx: 0x7E1, verified: true}
+  - {name: CEM,  title: Central electronic module,    bus: hs, tx: 0x726, verified: false}
+  - {name: DIM,  title: Driver information module,    bus: hs, tx: 0x720, verified: false}
+  - {name: SRS,  title: Airbag (supplemental restraint), bus: hs, tx: 0x737, verified: false}
+  - {name: BCM,  title: Brake control module (ABS/DSTC), bus: hs, tx: 0x760, verified: false}
+  - {name: PSCM, title: Power steering control module, bus: hs, tx: 0x730, verified: false}
+  - {name: AWD,  title: All-wheel-drive module,       bus: hs, tx: 0x703, verified: false}
+  - {name: CCM,  title: Climate control module,       bus: ms, tx: 0x733, verified: false}
+  - {name: DDM,  title: Driver door module,           bus: ms, tx: 0x740, verified: false}
+  - {name: PDM,  title: Passenger door module,        bus: ms, tx: 0x741, verified: false}
+  - {name: ICM,  title: Infotainment control module,  bus: ms, tx: 0x7A0, verified: false}
+
+# Volvo-specific live values read with UDS 0x22 (ReadDataByIdentifier).
+# Fill these in from your own captures; they show up in the Live data tab.
+# Example entry (not a real DID):
+#   - {id: dpf_soot, module: ECM, did: 0x0000, name: DPF soot mass, unit: g,
+#      formula: "(A*256+B)/100", min: 0, max: 60, verified: false}
+volvo_dids: []

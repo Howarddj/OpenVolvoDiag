@@ -1,0 +1,63 @@
+# Service functions shown in the "Service" tab.
+#
+# kind:
+#   builtin     - implemented in code (safe, standard requests)
+#   uds_routine - UDS RoutineControl 0x31 01 <routine_id> [data] (P3)
+#   uds_raw     - any UDS request in hex (P3)
+#   d2_raw      - any D2 request in hex (P2)
+#
+# Volvo-specific routine IDs are not public. The templates below are disabled
+# until you fill in the request - typically captured from a VIDA session
+# (e.g. by logging the bus with a second adapter while VIDA runs the function).
+# Set enabled: true once you've confirmed the request on your car.
+
+functions:
+  - id: clear_all
+    name: Clear DTCs in all modules
+    kind: builtin
+    platforms: [p2, p3]
+    enabled: true
+    warning: Clears stored fault codes in every module found by the last scan.
+
+  - id: obd_clear
+    name: Clear emission codes (OBD mode 04)
+    kind: builtin
+    platforms: [p2, p3]
+    enabled: true
+    warning: Resets readiness monitors - the car will not pass an emissions test until they complete again.
+
+  - id: service_reset_p3
+    name: Service reminder reset (P3)
+    kind: uds_raw
+    platforms: [p3]
+    module: DIM
+    request: null          # e.g. "31 01 xx xx" - fill in from a capture
+    enabled: false
+    warning: Ignition on, engine off.
+
+  - id: dpf_regen_p3
+    name: Forced DPF regeneration (P3 diesel)
+    kind: uds_routine
+    platforms: [p3]
+    module: ECM
+    routine_id: null       # fill in from a capture
+    enabled: false
+    warning: Engine running at idle, outdoors, away from flammable material. Exhaust gets extremely hot.
+
+  - id: throttle_adapt_p3
+    name: Reset throttle adaptation (P3 petrol)
+    kind: uds_routine
+    platforms: [p3]
+    module: ECM
+    routine_id: null
+    enabled: false
+    warning: Ignition on, engine off, pedal released.
+
+  - id: service_reset_p2
+    name: Service reminder reset (P2)
+    kind: d2_raw
+    platforms: [p2]
+    module: DIM
+    request: null
+    enabled: false
+    warning: Ignition on, engine off.

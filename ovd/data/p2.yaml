@@ -1,0 +1,40 @@
+# Volvo P2 platform (1999-2014): S60 I, S80 I, V70 II, XC70 II, XC90 I.
+# Modules speak Volvo's D2 protocol (KWP2000-style) over 29-bit CAN.
+#
+#   HS-CAN 500 kbit/s (250 kbit/s on early MY1999-2004 cars) on OBD pins 6/14
+#   LS-CAN 125 kbit/s on OBD pins 3/11
+#
+# Everything below comes from public community reverse-engineering, not from
+# Volvo. Entries are "verified: false" until confirmed on a car.
+
+protocol: d2
+extended_ids: true
+request_id: 0x000FFFFE
+# Receive filter (id, mask) applied while waiting for answers; null = no filter.
+# Busy buses can overflow an ELM327 without one.
+rx_filter: [0x00800000, 0x1FF00000]
+probe_range: [0x00, 0x7F]
+
+services:
+  identify:   {request: "B9F0", verified: false}   # part numbers
+  read_dtcs:  {request: "AE01", verified: false}
+  clear_dtcs: {request: "AF11", verified: false}
+  read_param: {request: "A5",   verified: false}   # + local identifier
+
+dtc_record_len: 2     # bytes per DTC record in a read_dtcs answer
+dtc_skip: 0           # extra bytes to skip after the echoed request before the records
+
+modules:
+  - {name: ECM, title: Engine control module,       bus: hs, addr: 0x7A, verified: false}
+  - {name: TCM, title: Transmission control module, bus: hs, addr: 0x6E, verified: false}
+  - {name: BCM, title: Brake control module (ABS/DSTC), bus: hs, addr: 0x28, verified: false}
+  - {name: CEM, title: Central electronic module,   bus: hs, addr: 0x40, verified: false}
+  - {name: SRS, title: Airbag (supplemental restraint), bus: hs, addr: 0x58, verified: false}
+  - {name: DIM, title: Driver information module,   bus: ms, addr: 0x51, verified: false}
+  - {name: CCM, title: Climate control module,      bus: ms, addr: 0x29, verified: false}
+  - {name: DDM, title: Driver door module,          bus: ms, addr: 0x43, verified: false}
+  - {name: PDM, title: Passenger door module,       bus: ms, addr: 0x45, verified: false}
+  - {name: REM, title: Rear electronic module,      bus: ms, addr: 0x46, verified: false}
+
+# D2 live parameters (service read_param + local id). Add your own.
+d2_params: []

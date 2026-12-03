@@ -1,0 +1,36 @@
+# Standard SAE J1979 / ISO 15031 mode 01 PIDs. These work on any OBD-II car
+# (P2 MY2005+ and all P3 over CAN). Formula variables: A, B, C... are the
+# data bytes after the PID.
+#
+# You can add Volvo-specific values in the "volvo_dids" section of p3.yaml
+# (UDS ReadDataByIdentifier) - same formula syntax.
+
+pids:
+  - {id: engine_load,   pid: 0x04, name: Calculated load,      unit: "%",    formula: "A*100/255",        min: 0,   max: 100}
+  - {id: coolant,       pid: 0x05, name: Coolant temperature,  unit: "°C",   formula: "A-40",             min: -40, max: 130}
+  - {id: stft1,         pid: 0x06, name: Short fuel trim B1,   unit: "%",    formula: "A*100/128-100",    min: -25, max: 25}
+  - {id: ltft1,         pid: 0x07, name: Long fuel trim B1,    unit: "%",    formula: "A*100/128-100",    min: -25, max: 25}
+  - {id: map,           pid: 0x0B, name: Intake manifold abs. pressure, unit: kPa, formula: "A",         min: 0,   max: 255}
+  - {id: rpm,           pid: 0x0C, name: Engine speed,         unit: rpm,    formula: "(A*256+B)/4",      min: 0,   max: 7000}
+  - {id: speed,         pid: 0x0D, name: Vehicle speed,        unit: km/h,   formula: "A",                min: 0,   max: 250}
+  - {id: timing,        pid: 0x0E, name: Timing advance,       unit: "°",    formula: "A/2-64",           min: -20, max: 60}
+  - {id: iat,           pid: 0x0F, name: Intake air temperature, unit: "°C", formula: "A-40",             min: -40, max: 100}
+  - {id: maf,           pid: 0x10, name: Mass air flow,        unit: g/s,    formula: "(A*256+B)/100",    min: 0,   max: 300}
+  - {id: throttle,      pid: 0x11, name: Throttle position,    unit: "%",    formula: "A*100/255",        min: 0,   max: 100}
+  - {id: runtime,       pid: 0x1F, name: Run time since start, unit: s,      formula: "A*256+B",          min: 0,   max: 65535}
+  - {id: rail_pressure, pid: 0x23, name: Fuel rail pressure (diesel/DI), unit: kPa, formula: "(A*256+B)*10", min: 0, max: 200000}
+  - {id: egr_cmd,       pid: 0x2C, name: Commanded EGR,        unit: "%",    formula: "A*100/255",        min: 0,   max: 100}
+  - {id: fuel_level,    pid: 0x2F, name: Fuel level,           unit: "%",    formula: "A*100/255",        min: 0,   max: 100}
+  - {id: dist_clear,    pid: 0x31, name: Distance since codes cleared, unit: km, formula: "A*256+B",     min: 0,   max: 65535}
+  - {id: baro,          pid: 0x33, name: Barometric pressure,  unit: kPa,    formula: "A",                min: 0,   max: 120}
+  - {id: cat_temp,      pid: 0x3C, name: Catalyst temp B1S1,   unit: "°C",   formula: "(A*256+B)/10-40",  min: 0,   max: 1000}
+  - {id: voltage,       pid: 0x42, name: Control module voltage, unit: V,    formula: "(A*256+B)/1000",   min: 10,  max: 16}
+  - {id: abs_load,      pid: 0x43, name: Absolute load,        unit: "%",    formula: "(A*256+B)*100/255", min: 0,  max: 300}
+  - {id: ambient,       pid: 0x46, name: Ambient temperature,  unit: "°C",   formula: "A-40",             min: -40, max: 60}
+  - {id: accel_pedal,   pid: 0x49, name: Accelerator pedal D,  unit: "%",    formula: "A*100/255",        min: 0,   max: 100}
+  - {id: oil_temp,      pid: 0x5C, name: Engine oil temperature, unit: "°C", formula: "A-40",             min: -40, max: 160}
+  - {id: fuel_rate,     pid: 0x5E, name: Engine fuel rate,     unit: L/h,    formula: "(A*256+B)/20",     min: 0,   max: 50}
+
+# Values computed from other values (evaluated after the PIDs above).
+derived:
+  - {id: boost, name: Boost (MAP - baro), unit: kPa, needs: [map, baro], expr: "map - baro", min: -100, max: 200}

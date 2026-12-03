@@ -1,0 +1,36 @@
+# Memory-dump carve profiles for `python -m ovd.dump carve`.
+#
+# These are TEMPLATES with NO verified offsets. The exact location and encoding
+# of the CEM PIN differ by platform, chip and year, and are not shipped here.
+# Workflow:
+#   1. Dump the module's memory on the bench (your reader of choice).
+#   2. `ovd.dump find --vin`, `ovd.dump strings`, `ovd.dump candidates` to find
+#      anchors and candidate secret regions.
+#   3. Confirm which bytes are the PIN against your own car.
+#   4. Fill offset/length/encoding/copies below and `carve` to extract cleanly.
+#
+# encoding: raw (hex) | bcd (packed decimal) | ascii
+# copies/stride: if the PIN is stored more than once, carve cross-checks them.
+
+profiles:
+  - id: p2-cem-example
+    title: "P2 CEM (EXAMPLE - offsets NOT verified)"
+    verified: false
+    note: "Placeholder. Replace with values you've confirmed for your chip."
+    pin:
+      offset: null        # absolute byte offset of the PIN in the dump
+      length: 4
+      encoding: raw
+      copies: 1
+      stride: null        # distance between redundant copies, if any
+
+  - id: p3-cem-example
+    title: "P3 CEM (EXAMPLE - offsets NOT verified)"
+    verified: false
+    note: "Placeholder. P3 security data layout is not included; fill from your own research."
+    pin:
+      offset: null
+      length: 4
+      encoding: raw
+      copies: 1
+      stride: null

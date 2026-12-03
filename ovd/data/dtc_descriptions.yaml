@@ -1,0 +1,45 @@
+# Short descriptions for generic SAE J2012 codes. Manufacturer-specific codes
+# (P1xxx, B/C/U with 2nd digit 1-3) are left for users to add.
+P0087: Fuel rail/system pressure too low
+P0088: Fuel rail/system pressure too high
+P0100: Mass air flow circuit
+P0101: Mass air flow circuit range/performance
+P0102: Mass air flow circuit low
+P0103: Mass air flow circuit high
+P0106: Manifold pressure sensor range/performance
+P0110: Intake air temperature circuit
+P0115: Coolant temperature circuit
+P0128: Coolant thermostat (below regulating temperature)
+P0130: O2 sensor circuit bank 1 sensor 1
+P0171: System too lean bank 1
+P0172: System too rich bank 1
+P0234: Turbo/supercharger overboost
+P0299: Turbo/supercharger underboost
+P0300: Random/multiple cylinder misfire
+P0301: Cylinder 1 misfire
+P0302: Cylinder 2 misfire
+P0303: Cylinder 3 misfire
+P0304: Cylinder 4 misfire
+P0305: Cylinder 5 misfire
+P0306: Cylinder 6 misfire
+P0335: Crankshaft position sensor circuit
+P0340: Camshaft position sensor circuit
+P0400: EGR flow
+P0401: EGR flow insufficient
+P0420: Catalyst efficiency below threshold bank 1
+P0455: EVAP system large leak
+P0500: Vehicle speed sensor
+P0562: System voltage low
+P0563: System voltage high
+P0600: Serial communication link
+P0700: Transmission control system (MIL request)
+P2002: Particulate filter efficiency below threshold bank 1
+P2263: Turbo boost system performance
+P2453: DPF differential pressure sensor range/performance
+P2463: DPF soot accumulation
+U0001: High speed CAN bus
+U0100: Lost communication with ECM
+U0101: Lost communication with TCM
+U0121: Lost communication with ABS module
+U0140: Lost communication with body control module
+U0155: Lost communication with instrument cluster

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenVolvoDiag</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">◎</span> OpenVolvoDiag</div>
+  <div id="conn-badge" class="badge off">Not connected</div>
+</header>
+
+<nav id="tabs">
+  <button data-tab="connect" class="active">Connect</button>
+  <button data-tab="modules">Modules</button>
+  <button data-tab="dtcs">Fault codes</button>
+  <button data-tab="live">Live data</button>
+  <button data-tab="service">Service</button>
+  <button data-tab="config">Config</button>
+  <button data-tab="program">Program</button>
+  <button data-tab="console">Console</button>
+</nav>
+
+<main>
+  <!-- CONNECT -->
+  <section id="tab-connect" class="tab active">
+    <div class="card narrow">
+      <h2>Connect to the car</h2>
+      <label>Platform
+        <select id="c-platform"></select>
+      </label>
+      <label>Interface
+        <select id="c-backend">
+          <option value="elm327">ELM327 / OBDLink (USB or Bluetooth serial)</option>
+          <option value="j2534">J2534 PassThru / DiCE (Windows)</option>
+          <option value="simulator">Simulator (no car)</option>
+        </select>
+      </label>
+      <div id="c-elm" class="sub">
+        <label>Serial port
+          <input id="c-port" list="c-ports" placeholder="/dev/ttyUSB0, /dev/rfcomm0 or COM3">
+          <datalist id="c-ports"></datalist>
+        </label>
+        <label>Baud rate
+          <select id="c-baud"><option>38400</option><option>115200</option><option>500000</option><option>9600</option></select>
+        </label>
+      </div>
+      <div id="c-j2534" class="sub hidden">
+        <label>Driver DLL
+          <input id="c-dll" list="c-dlls" placeholder="C:\Program Files (x86)\...\dice.dll">
+          <datalist id="c-dlls"></datalist>
+        </label>
+      </div>
+      <label>HS-CAN speed
+        <select id="c-hs">
+          <option value="hs">500 kbit/s (P3, P2 MY2005+)</option>
+          <option value="hs250">250 kbit/s (early P2, MY1999-2004)</option>
+        </select>
+      </label>
+      <div class="row">
+        <button id="c-go" class="primary">Connect</button>
+        <button id="c-stop">Disconnect</button>
+      </div>
+      <p class="hint">Ignition on (position II). Keep a battery charger connected for anything longer than a quick scan.</p>
+      <div id="c-result"></div>
+    </div>
+  </section>
+
+  <!-- MODULES -->
+  <section id="tab-modules" class="tab">
+    <div class="toolbar">
+      <button id="m-scan" class="primary">Quick scan</button>
+      <button id="m-full">Full probe (slow)</button>
+      <span id="m-progress" class="muted"></span>
+    </div>
+    <div id="m-list" class="grid"></div>
+  </section>
+
+  <!-- DTCS -->
+  <section id="tab-dtcs" class="tab">
+    <div class="toolbar">
+      <button id="d-read" class="primary">Read all modules</button>
+      <button id="d-clear" class="danger">Clear all</button>
+      <span id="d-progress" class="muted"></span>
+    </div>
+    <div id="d-list"></div>
+  </section>
+
+  <!-- LIVE -->
+  <section id="tab-live" class="tab">
+    <div class="toolbar">
+      <button id="l-start" class="primary">Start</button>
+      <button id="l-stop">Stop</button>
+      <button id="l-pick">Choose values…</button>
+      <span id="l-rate" class="muted"></span>
+    </div>
+    <div id="l-picker" class="card hidden"></div>
+    <div id="l-gauges" class="grid"></div>
+  </section>
+
+  <!-- SERVICE -->
+  <section id="tab-service" class="tab">
+    <p class="hint">Functions marked <span class="pill warn">needs setup</span> have no request configured yet. Add the request to
+      <code>service_functions.yaml</code> once you've confirmed it for your car.</p>
+    <div id="s-list" class="grid"></div>
+  </section>
+
+  <!-- CONFIG -->
+  <section id="tab-config" class="tab">
+    <div class="card">
+      <h2>Vehicle</h2>
+      <div class="kv"><span>VIN</span><span id="g-vin">—</span></div>
+      <button id="g-vin-read">Read VIN</button>
+    </div>
+    <div class="card">
+      <h2>Read data identifiers (P3, read-only)</h2>
+      <p class="hint">Sweeps a range of UDS DIDs in one module and lists every one that answers. Nothing is written to the car.</p>
+      <div class="row">
+        <label>Module <select id="g-mod" class="mod-select"></select></label>
+        <label>From <input id="g-from" value="F180" size="6"></label>
+        <label>To <input id="g-to" value="F1FF" size="6"></label>
+        <button id="g-scan" class="primary">Scan</button>
+        <span id="g-progress" class="muted"></span>
+      </div>
+      <table id="g-table"><thead><tr><th>DID</th><th>Hex</th><th>ASCII</th></tr></thead><tbody></tbody></table>
+    </div>
+  </section>
+
+  <!-- PROGRAM -->
+  <section id="tab-program" class="tab">
+    <div class="card warn-card">
+      <strong>Programming writes to the car.</strong> P3 (UDS) only. Work with ignition on and a battery charger connected,
+      never just the battery. A wrong image, address or sequence can brick a module. Every action here is a dry run until you
+      confirm. Your PIN/CSC is used for the unlock only and is never saved or logged.
+    </div>
+
+    <div class="card">
+      <h2>1 · Security access</h2>
+      <p class="hint">Unlocks the module so it will accept writes. The seed→key algorithm isn't built in — supply it as a
+        key plugin (a <code>.py</code> file with <code>compute_key(level, seed, secret)</code>). "Simulator" matches the built-in fake car.</p>
+      <div class="row">
+        <label>Module <select id="p-mod" class="mod-select"></select></label>
+        <label>Level <input id="p-level" value="1" size="3"></label>
+        <label>Session
+          <select id="p-sess"><option value="1">Programming (10 02)</option><option value="0">Extended (10 03)</option></select>
+        </label>
+      </div>
+      <div class="row">
+        <label>Key plugin
+          <select id="p-provider">
+            <option value="script">Script plugin (your algorithm)</option>
+            <option value="constant">Constant (send PIN as key)</option>
+            <option value="sim">Simulator</option>
+          </select>
+        </label>
+        <label id="p-script-wrap">Plugin path <input id="p-script" placeholder="/home/you/volvo_key.py" size="28"></label>
+        <label>Secret / PIN (hex) <input id="p-secret" type="password" placeholder="e.g. 12345678" size="18"></label>
+        <button id="p-unlock" class="primary">Unlock</button>
+      </div>
+      <div id="p-unlock-out" class="mono muted"></div>
+    </div>
+
+    <div class="card">
+      <h2>2 · Configuration write (replacement module)</h2>
+      <p class="hint">Reads the current value, shows the change, and only writes when you confirm. Use this to teach the CEM
+        (or another module) the identity/config of a replacement part, one data identifier at a time.</p>
+      <div class="row">
+        <label>Module <select id="cw-mod" class="mod-select"></select></label>
+        <label>DID (hex) <input id="cw-did" placeholder="DA01" size="6"></label>
+        <button id="cw-read">Read current</button>
+      </div>
+      <div class="row">
+        <label class="grow">New value (hex) <input id="cw-data" class="mono" placeholder="01 02 00 03"></label>
+        <button id="cw-plan">Preview change</button>
+        <button id="cw-write" class="danger">Write</button>
+      </div>
+      <div id="cw-out" class="mono muted"></div>
+    </div>
+
+    <div class="card">
+      <h2>3 · ECU flash</h2>
+      <p class="hint">Standard reprogramming sequence. The firmware file and all addresses/routines are specific to your
+        module — fill them from your own capture or dump. The file path is on the computer running OpenVolvoDiag.</p>
+      <div class="row">
+        <label>Module <select id="f-mod" class="mod-select"></select></label>
+        <label>Security level <input id="f-level" value="1" size="3"></label>
+        <label class="grow">Firmware file <input id="f-file" placeholder="/home/you/ecm.bin" size="26"></label>
+      </div>
+      <div class="row">
+        <label>Memory address <input id="f-addr" value="0x00000000" size="12"></label>
+        <label>Addr bytes <input id="f-alen" value="4" size="3"></label>
+        <label>Size bytes <input id="f-slen" value="4" size="3"></label>
+        <label>Block size <input id="f-block" placeholder="auto" size="6"></label>
+      </div>
+      <div class="row">
+        <label>Erase routine <input id="f-erase" placeholder="FF00" size="6"></label>
+        <label>Checksum routine <input id="f-check" placeholder="0202" size="6"></label>
+        <label><input type="checkbox" id="f-noverify" style="width:auto"> allow no erase/verify</label>
+      </div>
+      <div class="row">
+        <button id="f-plan" class="primary">Plan (dry run)</button>
+        <button id="f-go" class="danger">Flash for real</button>
+        <span id="f-progress" class="muted"></span>
+      </div>
+      <pre id="f-out" class="log"></pre>
+    </div>
+  </section>
+
+  <!-- CONSOLE -->
+  <section id="tab-console" class="tab">
+    <div class="card">
+      <h2>Raw request</h2>
+      <p class="hint">P3: UDS bytes, e.g. <code>22 F1 90</code>. P2: D2 bytes after the module address, e.g. <code>B9 F0</code>.
+        Anything that isn't a known read request asks for confirmation.</p>
+      <div class="row">
+        <label>Module <select id="r-mod" class="mod-select"></select></label>
+        <input id="r-req" class="mono grow" placeholder="22 F1 90">
+        <button id="r-send" class="primary">Send</button>
+      </div>
+      <pre id="r-log" class="log"></pre>
+    </div>
+  </section>
+</main>
+
+<div id="toast"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
