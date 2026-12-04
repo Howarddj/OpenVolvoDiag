@@ -11,6 +11,16 @@ cars, with a local web interface you open in a browser on your laptop or phone.
 > standards (ISO 14229 UDS, ISO 15765, SAE J1979/J2012/J2534) and published community
 > reverse-engineering.
 
+## Screenshots
+
+Running against the built-in simulator (no car needed):
+
+| Module scan | Fault codes |
+|---|---|
+| ![Module scan](docs/screenshots/modules.png) | ![Fault codes](docs/screenshots/faultcodes.png) |
+| **Live data** | **Programming** |
+| ![Live data](docs/screenshots/livedata.png) | ![Programming](docs/screenshots/program.png) |
+
 ## What it does
 
 | Feature | P3 (UDS) | P2 (D2) |
